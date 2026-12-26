@@ -1,4 +1,5 @@
 /** Servidor MCP mínimo (JSON-RPC): sin dependencias, para que se pueda auditar entero. */
+import { GUIDE } from './guide.js';
 import { TOOLS, type Tool } from './tools.js';
 
 export interface McpEffects {
@@ -43,6 +44,7 @@ async function runTool(effects: McpEffects, params: NonNullable<RpcMessage['para
   const tool = TOOLS.find((candidate) => candidate.name === params.name);
   if (!tool) throw new Error('herramienta desconocida');
   const input = params.arguments ?? {};
+  if (tool.op === 'guide') return GUIDE;
   if (tool.op === 'addSite') return addSite(effects, tool, input);
   return effects.call(toAction(tool, input));
 }
@@ -50,7 +52,10 @@ async function runTool(effects: McpEffects, params: NonNullable<RpcMessage['para
 async function callTool(effects: McpEffects, params: NonNullable<RpcMessage['params']>) {
   try {
     const data = await runTool(effects, params);
-    return { content: [{ type: 'text', text: JSON.stringify(data) }], isError: false };
+    return {
+      content: [{ type: 'text', text: typeof data === 'string' ? data : JSON.stringify(data) }],
+      isError: false,
+    };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'fallo';
     return { content: [{ type: 'text', text: message }], isError: true };
@@ -63,6 +68,7 @@ async function resultOf(effects: McpEffects, { method, params = {} }: RpcMessage
       protocolVersion: params.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
       serverInfo: { name: 'arx', version: '0.4.0' },
+      instructions: 'Antes de integrar Arx en una app, llama a integration_guide.',
     };
   }
   if (method === 'ping') return {};

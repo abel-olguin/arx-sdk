@@ -53,6 +53,12 @@ export interface Tool {
 
 export const TOOLS: readonly Tool[] = [
   {
+    name: 'integration_guide',
+    op: 'guide',
+    description: 'Cómo integrar Arx en el código de una app. Léela antes de empezar.',
+    inputSchema: object({}),
+  },
+  {
     name: 'list_sites',
     op: 'sites',
     description: 'Dominios (con su registro TXT) y sitios conectados.',

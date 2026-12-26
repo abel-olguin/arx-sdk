@@ -50,7 +50,7 @@ En `/panel` → **Llaves**, crea una llave con permiso _Configurar_ limitada a t
 }
 ```
 
-La IA puede agregar y verificar dominios, conectar sitios y publicar planes. No puede tocar usuarios, cobros ni borrar. El secreto de cada sitio se escribe en tu archivo de entorno, no en la conversación.
+La herramienta `integration_guide` le explica a la IA cómo integrar el SDK en tu app. La IA puede agregar y verificar dominios, conectar sitios y publicar planes. No puede tocar usuarios, cobros ni borrar. El secreto de cada sitio se escribe en tu archivo de entorno, no en la conversación.
 
 **Riesgo:** quien tenga una llave de configuración puede registrar un sitio en tus dominios y recibir la identidad de quien entre en él. Usa vigencias cortas y revócala al terminar.
 
