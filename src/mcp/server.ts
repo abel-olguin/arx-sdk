@@ -67,7 +67,7 @@ async function resultOf(effects: McpEffects, { method, params = {} }: RpcMessage
     return {
       protocolVersion: params.protocolVersion ?? '2025-06-18',
       capabilities: { tools: {} },
-      serverInfo: { name: 'arx', version: '0.4.0' },
+      serverInfo: { name: 'arx', version: '0.4.1' },
       instructions: 'Antes de integrar Arx en una app, llama a integration_guide.',
     };
   }

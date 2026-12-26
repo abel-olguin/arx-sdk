@@ -39,7 +39,10 @@ const effects: McpEffects = {
     // eslint-disable-next-line security/detect-non-literal-fs-filename
     const current = await readFile(path, 'utf8').catch(() => '');
     if (/^ARX_CLIENT_SECRET=/m.test(current)) throw new Error('ese archivo ya tiene un secreto');
-    const lines = Object.entries(values).map(([name, value]) => `${name}=${value}\n`);
+    // El emisor no es secreto: con él quedan las tres variables que pide el SDK
+    const issuer = new URL('/api/auth', url).href;
+    const all = Object.keys(values).length ? { ARX_ISSUER: issuer, ...values } : values;
+    const lines = Object.entries(all).map(([name, value]) => `${name}=${value}\n`);
     const gap = current && !current.endsWith('\n') ? '\n' : '';
     // eslint-disable-next-line security/detect-non-literal-fs-filename
     if (lines.length) await appendFile(path, gap + lines.join(''), { mode: 0o600 });

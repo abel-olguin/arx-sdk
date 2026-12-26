@@ -1,13 +1,13 @@
 {
   "name": "@neolis-group/arx-sdk",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Entrar con Arx: SDK de login OpenID Connect y servidor MCP para configurarlo",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/abel-olguin/arx-sdk.git"
   },
   "bin": {
-    "arx-mcp": "./dist/mcp/bin.js"
+    "arx-mcp": "dist/mcp/bin.js"
   },
   "keywords": [
     "sso",

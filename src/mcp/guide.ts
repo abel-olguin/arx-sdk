@@ -14,8 +14,8 @@ si hay organizaciones y qué planes cobra ya. Sigue las convenciones del proyect
 3. Si hay planes: set_site_plans y publish_plan (antes preview_plan).
 
 ## 2. Configurar
-Instala @neolis-group/arx-sdk. Variables: ARX_CLIENT_ID y ARX_CLIENT_SECRET (las escribe add_site) y
-ARX_ISSUER = URL de Arx + /api/auth. En producción la persona carga el secreto en su hosting.
+Instala @neolis-group/arx-sdk. Variables: ARX_ISSUER, ARX_CLIENT_ID y ARX_CLIENT_SECRET
+(add_site las escribe en envFile). En producción la persona carga el secreto en su hosting.
 El secreto nunca llega al navegador.
 
 ## 3. Persistencia
