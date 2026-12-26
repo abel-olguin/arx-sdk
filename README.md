@@ -1,15 +1,15 @@
-# @neolisgroup/arx-sdk
+# @neolis-group/arx-sdk
 
 SDK de servidor para agregar **“Entrar con Arx”** a una aplicación: login OpenID Connect con PKCE, plan compartido y cierre de sesión en todos los sitios. Funciona en Node 20+, Bun, Deno y Cloudflare Workers.
 
 Documentación completa y API HTTP: <https://arx.neolisgroup.com/developers>
 
 ```sh
-npm install @neolisgroup/arx-sdk
+npm install @neolis-group/arx-sdk
 ```
 
 ```ts
-import { arx } from '@neolisgroup/arx-sdk';
+import { arx } from '@neolis-group/arx-sdk';
 
 const client = arx({
   issuer: 'https://arx.neolisgroup.com/api/auth',
@@ -43,7 +43,7 @@ En `/panel` → **Llaves**, crea una llave con permiso _Configurar_ limitada a t
   "mcpServers": {
     "arx": {
       "command": "npx",
-      "args": ["-y", "-p", "@neolisgroup/arx-sdk", "arx-mcp"],
+      "args": ["-y", "-p", "@neolis-group/arx-sdk", "arx-mcp"],
       "env": { "ARX_URL": "https://arx.neolisgroup.com", "ARX_API_KEY": "${ARX_API_KEY}" }
     }
   }
