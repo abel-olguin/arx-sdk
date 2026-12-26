@@ -7,7 +7,8 @@ import { createMcp, type McpEffects, type RpcMessage } from './server.js';
 
 const url = process.env.ARX_URL ?? '';
 const key = process.env.ARX_API_KEY ?? '';
-const target = URL.parse(url);
+// canParse y no URL.parse: Node 20 no lo tiene
+const target = URL.canParse(url) ? new URL(url) : null;
 const local = target?.hostname === 'localhost' || target?.hostname.endsWith('.localhost');
 if (!key || !target || (target.protocol !== 'https:' && !local)) {
   process.stderr.write('Define ARX_URL (https) y ARX_API_KEY\n');
