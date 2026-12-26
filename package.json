@@ -1,0 +1,49 @@
+{
+  "name": "@neolisgroup/arx-sdk",
+  "version": "0.4.0",
+  "description": "Entrar con Arx: SDK de login OpenID Connect y servidor MCP para configurarlo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/abel-olguin/arx-sdk.git"
+  },
+  "bin": {
+    "arx-mcp": "./dist/mcp/bin.js"
+  },
+  "keywords": [
+    "sso",
+    "openid-connect",
+    "oauth2",
+    "pkce",
+    "subscriptions"
+  ],
+  "license": "MIT",
+  "homepage": "https://arx.neolisgroup.com/developers",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "22.20.8"
+  }
+}
