@@ -1,5 +1,9 @@
 /** Permiso vigente de un usuario en este sitio. */
 export interface Entitlement {
+  /** false: la persona ya no tiene cuenta en Arx. */
+  registered?: boolean;
+  /** Solo cuando se consulta con `sid`. */
+  session?: 'ok' | 'logged_out' | 'session_expired' | 'blocked';
   plan: string | null;
   sitePlan: string | null;
   until: number | null;

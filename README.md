@@ -25,6 +25,52 @@ const { url, transaction } = await client.startLogin();
 const who = await client.finishLogin(new URL(request.url), transaction);
 ```
 
+## Botón para Hono
+
+No toca tu login ni tu sesión. Guarda aparte, cifrada, la identidad de Arx amarrada al ID de tu usuario.
+
+```ts
+import { arxButton } from '@neolis-group/arx-sdk/hono';
+
+const arx = arxButton({ issuer, clientId, clientSecret, sealKey }); // sealKey: 32+ caracteres
+
+app.route(
+  '/auth/arx',
+  arx.routes(redirectUri, async (c, who) => {
+    const user = await buscarOCrear(who.email); // como con Google
+    await abrirTuSesion(c, user.id);
+    await arx.bind(c, user.id);
+    return c.redirect('/app');
+  }),
+);
+
+app.use(
+  '/app/*',
+  arx.guard({
+    userId: (c) => usuarioActual(c)?.id, // solo lee tu sesión
+    everyMs: 60_000, // cada cuánto preguntar a Arx
+    onDenied: (c, reason) => {
+      cerrarTuSesion(c);
+      return c.redirect('/auth/arx/start');
+    },
+  }),
+);
+
+app.use('/logout', arx.signOut());
+```
+
+- `guard` es **solo para rutas privadas**. Sin `bind` nadie pasa.
+- El correo debe estar confirmado en Arx. Si no, el callback muestra cómo confirmarlo y deja reintentar; para usar tu propia pantalla pasa `onUnverified(c, { accountUrl, retryUrl })`.
+- API con Bearer: entrega `await arx.token(who, user.id)` y que el front lo mande en `x-arx-token`. Con `id_token`, usa `await arx.identify(idToken)`.
+- Razones: `plan_expired`, `logged_out`, `session_expired`, `blocked`, `account_deleted`, `wrong_user`, `invalid_token`, `arx_unavailable`.
+- Si Arx no responde se tolera `graceMs` (1 hora); después niega sin cerrar sesiones.
+
+### Sin middleware o sin Hono
+
+`arxGate(config)` (exportado por `@neolis-group/arx-sdk`) da `token`, `check`, `logout` e `identify`. **Tú** llamas a `check` en todo lo que requiera plan, cierras tu sesión cuando falle y llamas a `logout` al salir. Guarda el token dentro de tu sesión, no en una cookie aparte.
+
+## Funciones
+
 | Función                                  | Para qué                                                  |
 | ---------------------------------------- | --------------------------------------------------------- |
 | `startLogin`, `finishLogin`              | Login con PKCE                                            |

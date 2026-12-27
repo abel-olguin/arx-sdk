@@ -1,8 +1,11 @@
 import { createLocalJWKSet, type JSONWebKeySet, type JWTPayload, jwtVerify } from 'jose';
 import { allows, type Barrier, type Entitlement, type Subscriber } from './plans.js';
+import { sessionApi } from './status.js';
 
+export * from './gate.js';
 export * from './plans.js';
 export * from './site.js';
+export type { Reason, Verdict } from './status.js';
 
 // Vida del permiso en caché: una cancelación o devolución tarda como mucho esto
 const CACHE_MS = 60_000;
@@ -135,6 +138,22 @@ export function arx(config: ArxConfig) {
     issuer: config.issuer,
     entitlements,
     hasPlan,
+    ...sessionApi(config, request),
+
+    /**
+     * Para APIs que reciben el `id_token` desde su front; no comprueba `nonce`.
+     * @param idToken token de Arx
+     * @returns identidad con correo verificado
+     * @throws si no es un `id_token` válido de este sitio
+     */
+    async identify(idToken: string): Promise<Identity> {
+      const claims = await verify(idToken);
+      // Un aviso de cierre lleva la misma firma: no sirve como identidad
+      if (claims.events !== undefined || claims.email_verified !== true) {
+        throw new Error('id_token no válido');
+      }
+      return identity(claims, idToken);
+    },
 
     /**
      * Middleware (Hono y compatibles).
@@ -238,6 +257,15 @@ export function arx(config: ArxConfig) {
         client_id: config.clientId,
       });
       return `${config.issuer}/oauth2/end-session?${query.toString()}`;
+    },
+
+    /**
+     * La cuenta es común a todos los sitios: la persona la borra en Arx y confirma por correo.
+     * Los sitios reciben después el aviso por back-channel con `accountDeleted`.
+     * @returns página de Arx donde la persona borra su cuenta
+     */
+    deleteAccountUrl(): string {
+      return new URL('/account?borrar#perfil', config.issuer).toString();
     },
   };
 }

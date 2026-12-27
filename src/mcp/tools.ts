@@ -30,7 +30,7 @@ const plan = object(
   {
     key: text('Clave del plan de Arx'),
     name: text('Nombre del plan'),
-    amountCents: { type: 'integer', description: 'Precio en centavos; 0 es gratuito' },
+    amountCents: { type: 'integer', description: 'Precio en centavos, mínimo 100' },
     currency: text('Código de tres letras, p. ej. MXN'),
     months: { type: 'integer', description: 'Meses que cubre (1 a 36)' },
     mapping: {
@@ -67,7 +67,8 @@ export const TOOLS: readonly Tool[] = [
   {
     name: 'add_domain',
     op: 'addDomain',
-    description: 'Agrega un dominio. Devuelve el registro TXT que hay que publicar en su DNS.',
+    description:
+      'Agrega un dominio y devuelve el TXT a publicar. No hace falta para subdominios de uno ya verificado.',
     inputSchema: object({ host: text('Dominio, p. ej. tienda.com') }),
   },
   {

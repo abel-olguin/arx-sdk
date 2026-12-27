@@ -18,7 +18,20 @@ Instala @neolis-group/arx-sdk. Variables: ARX_ISSUER, ARX_CLIENT_ID y ARX_CLIENT
 (add_site las escribe en envFile). En producción la persona carga el secreto en su hosting.
 El secreto nunca llega al navegador.
 
-## 3. Persistencia
+## 3. Camino corto: botón (servidor Hono)
+Si la app no necesita ligar cuentas existentes ni cobrar planes propios junto a Arx, usa esto y
+omite las secciones 4 y 5. No lleva migraciones ni back-channel. Variable extra: ARX_SEAL_KEY
+(32+ caracteres; la genera la persona).
+
+import { arxButton } from '@neolis-group/arx-sdk/hono';
+const arx = arxButton({ issuer, clientId, clientSecret, sealKey });
+- app.route('/auth/arx', arx.routes(redirectUri, onIdentity)): en onIdentity busca o crea al
+  usuario, abre la sesión de siempre y llama await arx.bind(c, user.id).
+- app.use en rutas privadas: arx.guard({ userId, onDenied }). Nunca en rutas públicas.
+- app.use en la ruta de salida: arx.signOut().
+Sin Hono: arxGate (token, check, logout); la app pregunta y cierra su sesión.
+
+## 4. Persistencia
 Migración: liga (usuario local único <-> cuenta de Arx única) y marca de sid en las sesiones.
 Implementa SiteStore:
 - userFor(account), accountOf(userId)
@@ -31,12 +44,12 @@ Implementa SiteStore:
 const client = arx({ issuer, clientId, clientSecret, redirectUri });
 const site = arxSite(client, { store, isIndividual }); // isIndividual solo si hay organizaciones
 
-## 4. Rutas
+### Rutas
 - Inicio: const { url, transaction } = await site.start(). Guarda transaction en el servidor, ligada
   al navegador (cookie HttpOnly, Secure, SameSite=Lax), de un solo uso y con vencimiento. Redirige.
 - Callback: const result = await site.signIn(new URL(peticion), transaction)
   - 'ok': crea la sesión de siempre para result.userId y llama result.track(sesion).
-  - 'register': crea una cuenta nueva y liga con site.link(userId, result.identity). Si ya existe
+  - 'register': si result.identity.emailVerified, crea la cuenta y liga con site.link(userId, result.identity). Si ya existe
     una cuenta con ese correo, NO la ligues: pide que entre con su método actual y ligue desde ahí.
 - Ligar (con sesión local): mismo inicio; en el callback, site.linkCallback(userId, url, transaction)
   devuelve 'linked' | 'other-account' | 'taken'.
@@ -45,8 +58,11 @@ const site = arxSite(client, { store, isIndividual }); // isIndividual solo si h
   Responde 204; 400 si el token no es válido. Debe tolerar repetidos.
 - Cerrar sesión en todos lados: redirige a client.logoutUrl(idToken, returnTo).
   Guarda identity.idToken en la sesión.
+- Borrar cuenta: enlace a client.deleteAccountUrl(). La persona confirma por correo en Arx y llega
+  el back-channel con accountDeleted. El sitio no puede editar el correo de la cuenta.
+- plan.registered === false: la persona ya no tiene cuenta en Arx.
 
-## 5. Planes
+## 5. Planes junto a los propios
 const plan = await site.planFor(user.id, user.plan);
 Devuelve el mejor entre el plan local y el de Arx. No quites el cobro que ya existe.
 
