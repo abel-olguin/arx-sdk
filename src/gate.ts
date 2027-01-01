@@ -2,6 +2,7 @@
 
 import { type ArxConfig, arx, type Identity } from './index.js';
 import { open, seal } from './seal.js';
+import type { UserId } from './site-plans.js';
 import type { Reason } from './status.js';
 
 export interface GateConfig extends Omit<ArxConfig, 'redirectUri'> {
@@ -16,7 +17,7 @@ export interface Timing {
   graceMs: number;
 }
 
-export type UserId = string | number;
+export type { UserId };
 
 export type Who = Pick<Identity, 'subject' | 'sessionId'>;
 
@@ -99,12 +100,20 @@ export function arxGate(config: GateConfig) {
   return {
     renew,
 
+    plan: client.plan,
+    wrapPlan: client.wrapPlan,
+    link: client.link,
+    changes: client.changes,
+    events: client.events,
+
     /**
      * @param who identidad de Arx verificada
      * @param user usuario del sitio al que queda amarrada
      * @returns token sellado
      */
-    token: (who: Who, user: UserId): Promise<string> => {
+    token: async (who: Who, user: UserId): Promise<string> => {
+      // Arx recuerda qué usuario es: así se puede preguntar por su ID
+      await client.link(who.subject, user);
       const binding: Binding = {
         sub: who.subject,
         sid: who.sessionId,

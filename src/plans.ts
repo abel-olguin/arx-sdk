@@ -7,6 +7,9 @@ export interface Entitlement {
   plan: string | null;
   sitePlan: string | null;
   until: number | null;
+  name?: string | null;
+  /** false: cancelado, con acceso hasta `until`. */
+  renews?: boolean;
   /** Planes de empresa que la cubren; cada uno va a la organización de `owner`, no a su cuenta. */
   organizations?: {
     sitePlan: string;
@@ -14,6 +17,9 @@ export interface Entitlement {
     until: number;
     owner: string;
     role: 'owner' | 'member';
+    name?: string;
+    renews?: boolean;
+    ownerUserId?: string | null;
   }[];
   /** `sub` de los compradores en cuyo equipo está, haya o no pago vigente. */
   teams?: string[];

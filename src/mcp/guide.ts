@@ -28,6 +28,11 @@ const arx = arxButton({ issuer, clientId, clientSecret, sealKey });
 - app.route('/auth/arx', arx.routes(redirectUri, onIdentity)): en onIdentity busca o crea al
   usuario, abre la sesión de siempre y llama await arx.bind(c, user.id).
 - app.use en rutas privadas: arx.guard({ userId, onDenied }). Nunca en rutas públicas.
+  Con otros logins (contraseña, Google) agrega onlyArx: true.
+  Recomendado, no obligatorio: guardar provider ('arx', 'google', 'password') en la sesión.
+- Si el sitio da cosas distintas por plan: onPlan (guardar), wrapPlan, plan(userId) o withPlan.
+- Eventos opcionales: app.post('/arx/events', arx.events({...})) y set_events_url con esa URL.
+  Tipos: plan.activated|changed|renewed|canceled|resumed|ended, session.closed, account.deleted.
 - app.use en la ruta de salida: arx.signOut().
 Sin Hono: arxGate (token, check, logout); la app pregunta y cierra su sesión.
 

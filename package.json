@@ -1,6 +1,6 @@
 {
   "name": "@neolis-group/arx-sdk",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Entrar con Arx: SDK de login OpenID Connect y servidor MCP para configurarlo",
   "repository": {
     "type": "git",

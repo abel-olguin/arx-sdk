@@ -94,6 +94,12 @@ export const TOOLS: readonly Tool[] = [
     inputSchema: object({ clientId: text('Sitio'), ...siteFields }),
   },
   {
+    name: 'set_events_url',
+    op: 'eventsUrl',
+    description: 'URL donde el sitio recibe los eventos firmados; vacía deja de enviarlos.',
+    inputSchema: object({ clientId: text('Sitio'), url: text('https://…/arx/events') }),
+  },
+  {
     name: 'set_site_plans',
     op: 'sitePlans',
     description: 'Declara los planes que entiende un sitio.',

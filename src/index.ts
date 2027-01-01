@@ -1,10 +1,14 @@
 import { createLocalJWKSet, type JSONWebKeySet, type JWTPayload, jwtVerify } from 'jose';
+import { type EventHandlers, eventReceiver, type SiteEvent } from './events.js';
 import { allows, type Barrier, type Entitlement, type Subscriber } from './plans.js';
+import { sitePlanApi } from './site-plans.js';
 import { sessionApi } from './status.js';
 
+export type { EventHandlers, PlanEventName, SiteEvent } from './events.js';
 export * from './gate.js';
 export * from './plans.js';
 export * from './site.js';
+export type { Changes, CompanyPlan, PlanInfo, UserId } from './site-plans.js';
 export type { Reason, Verdict } from './status.js';
 
 // Vida del permiso en caché: una cancelación o devolución tarda como mucho esto
@@ -134,7 +138,22 @@ export function arx(config: ArxConfig) {
   const hasPlan = async ({ subject, localPlan }: Subscriber, required: string) =>
     allows(subject ? await entitlements(subject) : null, localPlan, required);
 
+  const verifyEvent = async (token: string): Promise<SiteEvent> => {
+    const { event } = await verify(token);
+    if (!event) throw new Error('no es un evento de Arx');
+    return event as SiteEvent;
+  };
+
   return {
+    ...sitePlanApi(config, request),
+    verifyEvent,
+
+    /**
+     * @param handlers qué hacer con cada tipo de evento
+     * @returns manejador de `POST` para tu URL de eventos
+     */
+    events: (handlers: EventHandlers) => eventReceiver(verifyEvent, handlers),
+
     issuer: config.issuer,
     entitlements,
     hasPlan,

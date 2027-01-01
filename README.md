@@ -49,6 +49,7 @@ app.use(
   arx.guard({
     userId: (c) => usuarioActual(c)?.id, // solo lee tu sesión
     everyMs: 60_000, // cada cuánto preguntar a Arx
+    onlyArx: true, // contraseña y Google pasan igual que siempre
     onDenied: (c, reason) => {
       cerrarTuSesion(c);
       return c.redirect('/auth/arx/start');
@@ -60,6 +61,7 @@ app.use('/logout', arx.signOut());
 ```
 
 - `guard` es **solo para rutas privadas**. Sin `bind` nadie pasa.
+- Si tu sitio tiene otros logins (contraseña, Google), usa `onlyArx: true`: vigila solo a quien entró con Arx. `onDenied` debe cerrar tu sesión. Quien borre a mano la cookie de Arx sigue dentro hasta que venza tu sesión.
 - El correo debe estar confirmado en Arx. Si no, el callback muestra cómo confirmarlo y deja reintentar; para usar tu propia pantalla pasa `onUnverified(c, { accountUrl, retryUrl })`.
 - API con Bearer: entrega `await arx.token(who, user.id)` y que el front lo mande en `x-arx-token`. Con `id_token`, usa `await arx.identify(idToken)`.
 - Razones: `plan_expired`, `logged_out`, `session_expired`, `blocked`, `account_deleted`, `wrong_user`, `invalid_token`, `arx_unavailable`.
@@ -68,6 +70,31 @@ app.use('/logout', arx.signOut());
 ### Sin middleware o sin Hono
 
 `arxGate(config)` (exportado por `@neolis-group/arx-sdk`) da `token`, `check`, `logout` e `identify`. **Tú** llamas a `check` en todo lo que requiera plan, cierras tu sesión cuando falle y llamas a `logout` al salir. Guarda el token dentro de tu sesión, no en una cookie aparte.
+
+## Plan en tu aplicación (0.6.0)
+
+```ts
+const info = await arx.plan(user.id); // { plan: 'personal', until, renews, companies }
+const planOf = arx.wrapPlan(localPlan); // gana el de mayor rango
+app.use('/app/*', arx.withPlan({ userId })); // c.get('arxPlan')
+const changes = await arx.changes(cursor); // sin exponer endpoints
+```
+
+Con `onPlan` en `arxButton`, el SDK te entrega el plan para guardarlo en tus tablas. Marca su origen para no pisar a quien te paga directo.
+
+## Eventos
+
+```ts
+app.post(
+  '/arx/events',
+  arx.events({
+    'plan.ended': (e) => clearArxPlan(e.userId),
+    any: (e) => log(e.id, e.type),
+  }),
+);
+```
+
+La URL se pone en `/panel` o con `set_events_url`. Tipos: `plan.activated`, `plan.changed`, `plan.renewed`, `plan.canceled`, `plan.resumed`, `plan.ended`, `session.closed`, `account.deleted`.
 
 ## Funciones
 
